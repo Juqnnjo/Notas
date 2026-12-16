@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestros Escritos — Juanjo & Majito</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base y scrollbar sutil */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Ocultar scrollbar en listas horizontales pero mantener funcionalidad */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Diseño Masonry (Columnas estilo Google Keep) */
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 1rem;
+        }
+        @media (min-width: 640px) {
+            .masonry-grid { column-count: 2; }
+        }
+        @media (min-width: 1024px) {
+            .masonry-grid { column-count: 3; }
+        }
+        @media (min-width: 1280px) {
+            .masonry-grid { column-count: 4; }
+        }
+
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1rem;
+        }
+
+        /* Animación suave para modales y toasts */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-modal {
+            animation: fadeInScale 0.18s ease-out forwards;
+        }
+
+        /* Textarea sin borde de enfoque por defecto */
+        textarea:focus, input:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 dark:bg-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col selection:bg-amber-200 dark:selection:bg-amber-700">
+
+<!-- ==================== BARRA SUPERIOR (NAVBAR) ==================== -->
+<header class="sticky top-0 z-30 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4">
+
+    <!-- Izquierda: Menú + Logo -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="btn-toggle-sidebar" title="Menú de etiquetas" class="p-2.5 rounded-full hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors text-stone-600 dark:text-zinc-300">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2 cursor-pointer" id="logo-home">
+            <div class="w-9 h-9 rounded-xl bg-amber-400 dark:bg-amber-500 flex items-center justify-center text-stone-900 shadow-sm">
+                <i data-lucide="feather" class="w-5 h-5"></i>
+            </div>
+            <span class="text-lg sm:text-xl font-semibold tracking-tight hidden sm:inline">Nuestros Escritos</span>
+        </div>
+    </div>
+
+    <!-- Centro: Barra de Búsqueda -->
+    <div class="flex-1 max-w-2xl">
+        <div class="relative flex items-center w-full">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 dark:text-zinc-400 absolute left-3.5 pointer-events-none"></i>
+            <input
+                    type="text"
+                    id="search-input"
+                    placeholder="Buscar por título, contenido o etiqueta..."
+                    class="w-full bg-stone-100 dark:bg-zinc-800 text-sm sm:text-base rounded-2xl pl-10 pr-9 py-2.5 border border-transparent focus:bg-white dark:focus:bg-zinc-900 focus:border-stone-300 dark:focus:border-zinc-700 focus:shadow-sm transition-all placeholder:text-stone-400 dark:placeholder:text-zinc-500"
+            >
+            <button id="btn-clear-search" class="hidden absolute right-2.5 p-1 rounded-full hover:bg-stone-200 dark:hover:bg-zinc-700 text-stone-500">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Derecha: Acciones, Estado Nube y Perfil -->
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <!-- Botón Rápido Subir Archivo -->
+        <button id="btn-header-upload" title="Subir texto" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-900 dark:text-amber-300 text-sm font-medium transition-colors">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span class="hidden md:inline">Subir texto</span>
+        </button>
+
+        <!-- Indicador de Sincronización -->
+        <div id="sync-status" title="Estado de sincronización en la nube" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-stone-500 dark:text-zinc-400 bg-stone-100 dark:bg-zinc-800">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="sync-text" class="hidden lg:inline">Conectando...</span>
+        </div>
+
+        <!-- Cambiar Vista (Cuadrícula / Lista) -->
+        <button id="btn-toggle-view" title="Cambiar vista" class="p-2.5 rounded-full hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-600 dark:text-zinc-300 transition-colors hidden sm:flex">
+            <i data-lucide="layout-list" id="icon-view-mode" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Alternar Tema Claro/Oscuro -->
+        <button id="btn-toggle-theme" title="Cambiar tema" class="p-2.5 rounded-full hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-600 dark:text-zinc-300 transition-colors">
+            <i data-lucide="sun" id="icon-theme" class="w-5 h-5"></i>
+        </button>
+    </div>
+</header>
+
+<!-- Input oculto para subir archivos .txt y .md -->
+<input type="file" id="file-upload-input" accept=".txt,.md,text/plain,text/markdown" multiple class="hidden">
+
+<!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
+<div class="flex flex-1 relative">
+
+    <!-- Overlay móvil para cerrar sidebar -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/40 z-20 hidden lg:hidden backdrop-blur-[1px]"></div>
+
+    <!-- BARRA LATERAL (SIDEBAR) -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-20 h-[calc(100vh-4rem)] w-64 bg-stone-50 dark:bg-zinc-900 border-r border-stone-200/80 dark:border-zinc-800/80 p-3 flex flex-col gap-1 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out overflow-y-auto shrink-0">
+
+        <button data-filter="all" class="sidebar-item active flex items-center gap-3 px-4 py-2.5 rounded-r-full -ml-3 pl-6 text-sm font-medium transition-colors bg-amber-100/80 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Todos los escritos</span>
+        </button>
+
+        <button data-filter="pinned" class="sidebar-item flex items-center gap-3 px-4 py-2.5 rounded-r-full -ml-3 pl-6 text-sm font-medium text-stone-600 dark:text-zinc-400 hover:bg-stone-200/60 dark:hover:bg-zinc-800 transition-colors">
+            <i data-lucide="pin" class="w-4 h-4"></i>
+            <span>Fijados</span>
+        </button>
+
+        <div class="mt-4 mb-1 px-3 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-zinc-500">Etiquetas</span>
+        </div>
+
+        <!-- Lista dinámica de etiquetas -->
+        <div id="sidebar-tags-list" class="flex flex-col gap-0.5">
+            <!-- Se llena con JS -->
+        </div>
+
+        <!-- Zona de información inferior en Sidebar -->
+        <div class="mt-auto pt-4 px-2">
+            <div class="p-3.5 rounded-2xl bg-stone-100 dark:bg-zinc-800/70 border border-stone-200/60 dark:border-zinc-700/50 text-xs text-stone-500 dark:text-zinc-400 space-y-2">
+                <div class="flex items-center gap-2 text-stone-700 dark:text-zinc-200 font-medium">
+                    <i data-lucide="file-up" class="w-4 h-4 text-amber-500"></i>
+                    <span>Arrastra archivos aquí</span>
+                </div>
+                <p class="leading-relaxed">Suelta cualquier archivo de texto en la pantalla para importarlo automáticamente.</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- SELECTOR DE APARTADOS: JUANJO Y MAJITO -->
+        <section class="max-w-md mx-auto mb-6">
+            <div class="grid grid-cols-2 p-1.5 bg-stone-200/70 dark:bg-zinc-800 rounded-2xl border border-stone-200 dark:border-zinc-700/80 shadow-inner">
+                <button id="tab-juanjo" data-author-tab="Juanjo" class="author-tab flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all bg-white dark:bg-zinc-900 text-stone-900 dark:text-amber-400 shadow-sm">
+                    <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                    <span>Juanjo</span>
+                    <span id="count-juanjo" class="text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">0</span>
+                </button>
+                <button id="tab-majito" data-author-tab="Majito" class="author-tab flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-200">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Majito</span>
+                    <span id="count-majito" class="text-xs px-2 py-0.5 rounded-full bg-stone-300/60 dark:bg-zinc-700 text-stone-700 dark:text-zinc-300">0</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- CAJA DE CREACIÓN ESTILO GOOGLE KEEP -->
+        <section class="max-w-2xl mx-auto mb-8">
+            <div id="compose-box" class="bg-white dark:bg-zinc-800 rounded-2xl shadow-sm hover:shadow-md border border-stone-200 dark:border-zinc-700 transition-all overflow-hidden">
+
+                <!-- Estado Colapsado -->
+                <div id="compose-collapsed" class="flex items-center justify-between px-4 py-3 cursor-text">
+                    <span id="compose-placeholder" class="text-stone-500 dark:text-zinc-400 text-sm sm:text-base font-medium">Escribe un nuevo escrito para Juanjo...</span>
+                    <div class="flex items-center gap-1">
+                        <button id="btn-compose-upload" type="button" title="Subir texto" class="p-2 rounded-full hover:bg-stone-100 dark:hover:bg-zinc-700 text-stone-500 dark:text-zinc-400 transition-colors">
+                            <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Estado Expandido -->
+                <div id="compose-expanded" class="hidden flex-col">
+                    <div class="flex items-center justify-between px-4 pt-3.5 pb-1 gap-2">
+                        <input
+                                type="text"
+                                id="compose-title"
+                                placeholder="Título del escrito"
+                                class="w-full bg-transparent text-base sm:text-lg font-semibold placeholder:text-stone-400 dark:placeholder:text-zinc-500"
+                        >
+                        <select id="compose-author" title="Autor del escrito" class="text-xs font-medium bg-black/5 dark:bg-white/10 text-stone-700 dark:text-zinc-200 rounded-xl px-2.5 py-1.5 cursor-pointer shrink-0">
+                            <option value="Juanjo">Juanjo</option>
+                            <option value="Majito">Majito</option>
+                        </select>
+                        <button id="btn-compose-pin" type="button" title="Fijar escrito" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-stone-500 dark:text-zinc-400 transition-colors shrink-0">
+                            <i data-lucide="pin" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="px-4 py-2">
+                            <textarea
+                                    id="compose-content"
+                                    rows="3"
+                                    placeholder="Empieza a escribir tu historia, poema, borrador o idea..."
+                                    class="w-full bg-transparent text-sm sm:text-base leading-relaxed resize-none placeholder:text-stone-400 dark:placeholder:text-zinc-500 max-h-96 overflow-y-auto"
+                            ></textarea>
+                    </div>
+
+                    <!-- Etiquetas en creación -->
+                    <div class="px-4 pb-2 flex flex-wrap items-center gap-1.5" id="compose-tags-container">
+                        <!-- Chips de etiquetas agregadas -->
+                        <input
+                                type="text"
+                                id="compose-tag-input"
+                                placeholder="+ Etiqueta (Enter)"
+                                class="text-xs bg-black/5 dark:bg-white/10 rounded-full px-3 py-1 w-32 focus:w-40 transition-all placeholder:text-stone-500 dark:placeholder:text-zinc-400"
+                        >
+                    </div>
+
+                    <!-- Barra de herramientas de creación -->
+                    <div class="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-black/5 dark:border-white/5">
+                        <!-- Selector de colores pastel -->
+                        <div class="flex items-center gap-1.5" id="compose-color-picker">
+                            <!-- Se genera con JS -->
+                        </div>
+
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button id="btn-compose-cancel" type="button" class="px-3.5 py-1.5 rounded-xl text-sm font-medium text-stone-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                                Cerrar
+                            </button>
+                            <button id="btn-compose-save" type="button" class="px-4 py-1.5 rounded-xl text-sm font-medium bg-stone-900 text-white hover:bg-stone-800 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400 transition-colors shadow-sm">
+                                Guardar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FILTRO ACTIVO (BANNER INFORMATIVO) -->
+        <div id="active-filter-bar" class="hidden mb-6 flex items-center justify-between bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 rounded-2xl px-4 py-2.5">
+            <div class="flex items-center gap-2 text-sm text-amber-900 dark:text-amber-200">
+                <i data-lucide="filter" class="w-4 h-4"></i>
+                <span id="active-filter-label">Mostrando etiqueta: Poemas</span>
+            </div>
+            <button id="btn-clear-filter" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white/80 dark:bg-zinc-800 hover:bg-white text-stone-700 dark:text-zinc-200 transition-colors">
+                Ver todos
+            </button>
+        </div>
+
+        <!-- ESTADO DE CARGA INICIAL -->
+        <div id="loading-state" class="py-16 flex flex-col items-center justify-center text-stone-400 dark:text-zinc-500 gap-3">
+            <div class="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-sm">Sincronizando tus escritos desde la nube...</p>
+        </div>
+
+        <!-- ESTADO VACÍO -->
+        <div id="empty-state" class="hidden py-16 flex flex-col items-center justify-center text-center max-w-md mx-auto">
+            <div class="w-16 h-16 rounded-2xl bg-stone-100 dark:bg-zinc-800 flex items-center justify-center text-stone-400 dark:text-zinc-500 mb-4">
+                <i data-lucide="feather" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-stone-700 dark:text-zinc-200 mb-1" id="empty-title">Aún no hay escritos</h3>
+            <p class="text-sm text-stone-500 dark:text-zinc-400 mb-5" id="empty-subtitle">Empieza escribiendo en la caja superior o sube un texto desde tu dispositivo.</p>
+            <button id="btn-empty-upload" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-stone-900 text-sm font-medium transition-colors shadow-sm">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>Subir texto</span>
+            </button>
+        </div>
+
+        <!-- SECCIÓN: FIJADOS -->
+        <section id="pinned-section" class="hidden mb-10">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-zinc-400 mb-3 px-1 flex items-center gap-1.5">
+                <i data-lucide="pin" class="w-3.5 h-3.5"></i> Fijados
+            </h2>
+            <div id="pinned-container" class="masonry-grid">
+                <!-- Tarjetas fijadas -->
+            </div>
+        </section>
+
+        <!-- SECCIÓN: OTROS ESCRITOS -->
+        <section id="others-section" class="hidden">
+            <h2 id="others-heading" class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-zinc-400 mb-3 px-1">
+                Otros escritos
+            </h2>
+            <div id="others-container" class="masonry-grid">
+                <!-- Tarjetas normales -->
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ==================== OVERLAY DRAG & DROP ==================== -->
+<div id="drag-overlay" class="hidden fixed inset-0 z-50 bg-amber-500/20 dark:bg-amber-500/15 backdrop-blur-sm flex items-center justify-center p-6 pointer-events-none">
+    <div class="bg-white dark:bg-zinc-900 border-2 border-dashed border-amber-500 rounded-3xl p-10 text-center shadow-2xl max-w-md w-full">
+        <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="file-up" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2">Suelta tus escritos aquí</h3>
+        <p class="text-sm text-stone-500 dark:text-zinc-400">Los archivos de texto se guardarán automáticamente.</p>
+    </div>
+</div>
+
+<!-- ==================== MODAL DE LECTURA Y EDICIÓN ==================== -->
+<div id="edit-modal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6">
+    <div id="edit-modal-card" class="animate-modal w-full max-w-3xl max-h-[90vh] bg-white dark:bg-zinc-800 rounded-3xl shadow-2xl border border-stone-200 dark:border-zinc-700 flex flex-col overflow-hidden transition-colors">
+
+        <!-- Cabecera Modal -->
+        <div class="flex items-center justify-between px-5 sm:px-6 pt-5 pb-2 gap-3">
+            <input
+                    type="text"
+                    id="edit-title"
+                    placeholder="Título del escrito"
+                    class="w-full bg-transparent text-xl sm:text-2xl font-bold placeholder:text-stone-400 dark:placeholder:text-zinc-500"
+            >
+            <div class="flex items-center gap-1.5 shrink-0">
+                <select id="edit-author" title="Autor del escrito" class="text-xs font-medium bg-black/5 dark:bg-white/10 text-stone-700 dark:text-zinc-200 rounded-xl px-2.5 py-1.5 cursor-pointer">
+                    <option value="Juanjo">Juanjo</option>
+                    <option value="Majito">Majito</option>
+                </select>
+                <button id="btn-edit-pin" title="Fijar escrito" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-stone-500 dark:text-zinc-400 transition-colors">
+                    <i data-lucide="pin" class="w-5 h-5"></i>
+                </button>
+                <button id="btn-edit-close-x" title="Cerrar sin guardar" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-stone-500 dark:text-zinc-400 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Cuerpo del texto (scrollable) -->
+        <div class="flex-1 overflow-y-auto px-5 sm:px-6 py-2">
+                <textarea
+                        id="edit-content"
+                        placeholder="Escribe aquí..."
+                        class="w-full min-h-[38vh] bg-transparent text-base leading-relaxed resize-none placeholder:text-stone-400 dark:placeholder:text-zinc-500"
+                ></textarea>
+        </div>
+
+        <!-- Etiquetas y Metadatos -->
+        <div class="px-5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-black/5 dark:border-white/5">
+            <div class="flex flex-wrap items-center gap-1.5" id="edit-tags-container">
+                <!-- Chips dinámicos -->
+                <input
+                        type="text"
+                        id="edit-tag-input"
+                        placeholder="+ Etiqueta (Enter)"
+                        class="text-xs bg-black/5 dark:bg-white/10 rounded-full px-3 py-1 w-32 focus:w-40 transition-all placeholder:text-stone-500 dark:placeholder:text-zinc-400"
+                >
+            </div>
+            <div class="text-xs text-stone-500 dark:text-zinc-400 flex items-center gap-3 ml-auto">
+                <span id="edit-word-count">0 palabras · 0 caracteres</span>
+                <span id="edit-date" class="hidden sm:inline"></span>
+            </div>
+        </div>
+
+        <!-- Pie de acciones del Modal -->
+        <div class="px-5 sm:px-6 py-3 bg-black/[0.02] dark:bg-white/[0.02] border-t border-black/5 dark:border-white/5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5" id="edit-color-picker">
+                <!-- Colores generados con JS -->
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
+                <button id="btn-edit-download" title="Descargar como .txt" class="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-stone-600 dark:text-zinc-300 transition-colors">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                </button>
+                <button id="btn-edit-delete" title="Eliminar escrito" class="p-2 rounded-xl hover:bg-red-100 dark:hover:bg-red-500/20 text-stone-600 hover:text-red-600 dark:text-zinc-300 dark:hover:text-red-400 transition-colors">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+                <button id="btn-edit-save" class="px-4 py-1.5 rounded-xl text-sm font-medium bg-stone-900 text-white hover:bg-stone-800 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400 transition-colors shadow-sm">
+                    Guardar cambios
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL DE VERIFICACIÓN POR FECHA (30/08/2026) ==================== -->
+<div id="password-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="animate-modal bg-white dark:bg-zinc-800 rounded-3xl shadow-2xl border border-stone-200 dark:border-zinc-700 max-w-sm w-full p-6">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold leading-tight">Verificación requerida</h3>
+                <p id="password-modal-subtitle" class="text-xs text-stone-500 dark:text-zinc-400">Ingresa la fecha clave para continuar</p>
+            </div>
+        </div>
+
+        <form id="password-form" class="mt-4 space-y-3">
+            <div>
+                <label for="password-date-input" class="block text-xs font-medium text-stone-600 dark:text-zinc-300 mb-1.5">Fecha clave (DD/MM/AAAA)</label>
+                <input
+                        type="text"
+                        id="password-date-input"
+                        placeholder="DD/MM/AAAA"
+                        autocomplete="off"
+                        class="w-full px-4 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 text-center text-base font-semibold tracking-widest focus:border-amber-500 dark:focus:border-amber-400 transition-colors"
+                >
+                <p id="password-error" class="hidden text-xs text-red-600 dark:text-red-400 mt-1.5 text-center font-medium">Fecha incorrecta. Intenta de nuevo.</p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" id="btn-password-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-700 transition-colors">
+                    Cancelar
+                </button>
+                <button type="submit" id="btn-password-confirm" class="px-4 py-2 rounded-xl text-sm font-medium bg-stone-900 text-white hover:bg-stone-800 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400 transition-colors shadow-sm">
+                    Confirmar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ==================== CONTENEDOR DE NOTIFICACIONES (TOASTS) ==================== -->
+<div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- ==================== LÓGICA DE LA APLICACIÓN + FIREBASE ==================== -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONFIGURACIÓN Y PALETA DE COLORES ESTILO GOOGLE KEEP
+    // =========================================================================
+    const NOTE_COLORS = [
+        { id: 'default', name: 'Predeterminado', bg: 'bg-white dark:bg-zinc-800', border: 'border-stone-200 dark:border-zinc-700', dot: 'bg-white dark:bg-zinc-700 border-stone-300 dark:border-zinc-500' },
+        { id: 'amber',   name: 'Arena',          bg: 'bg-amber-50 dark:bg-amber-950/40', border: 'border-amber-200/80 dark:border-amber-800/50', dot: 'bg-amber-200 dark:bg-amber-600' },
+        { id: 'rose',    name: 'Coral',          bg: 'bg-rose-50 dark:bg-rose-950/40', border: 'border-rose-200/80 dark:border-rose-800/50', dot: 'bg-rose-200 dark:bg-rose-600' },
+        { id: 'emerald', name: 'Menta',          bg: 'bg-emerald-50 dark:bg-emerald-950/40', border: 'border-emerald-200/80 dark:border-emerald-800/50', dot: 'bg-emerald-200 dark:bg-emerald-600' },
+        { id: 'sky',     name: 'Cielo',          bg: 'bg-sky-50 dark:bg-sky-950/40', border: 'border-sky-200/80 dark:border-sky-800/50', dot: 'bg-sky-200 dark:bg-sky-600' },
+        { id: 'violet',  name: 'Lavanda',        bg: 'bg-violet-50 dark:bg-violet-950/40', border: 'border-violet-200/80 dark:border-violet-800/50', dot: 'bg-violet-200 dark:bg-violet-600' },
+        { id: 'stone',   name: 'Piedra',         bg: 'bg-stone-100 dark:bg-zinc-800/80', border: 'border-stone-300/80 dark:border-zinc-700', dot: 'bg-stone-300 dark:bg-zinc-500' }
+    ];
+
+    const SUGGESTED_TAGS = ['Poemas', 'Cuentos', 'Ideas', 'Borradores'];
+    const VALID_PASSWORD_DATE = '30/08/2026';
+    const LOCAL_STORAGE_KEY = 'nuestros_escritos_notes_v1';
+
+    // Estado global de la aplicación
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let useLocalMode = false;
+    let notes = [];
+    let unsubscribeNotes = null;
+    let pendingProtectedAction = null;
+
+    let state = {
+        activeAuthor: 'Juanjo', // 'Juanjo' | 'Majito'
+        viewMode: 'grid',       // 'grid' | 'list'
+        theme: 'dark',          // 'light' | 'dark'
+        searchQuery: '',
+        activeFilter: { type: 'all', value: null }, // type: 'all' | 'pinned' | 'tag'
+        compose: {
+            isExpanded: false,
+            color: 'default',
+            pinned: false,
+            tags: []
+        },
+        editingNote: null
+    };
+
+    // =========================================================================
+    // 2. INICIALIZACIÓN DE FIREBASE (CON RESPALDO LOCAL AUTOMÁTICO)
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'nuestros-escritos-app';
+
+    function loadLocalNotes() {
+        try {
+            const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            notes = Array.isArray(parsed) ? parsed : [];
+            notes.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        } catch (e) {
+            console.error('Error leyendo almacenamiento local:', e);
+            notes = [];
+        }
+        document.getElementById('loading-state').classList.add('hidden');
+        setSyncStatus('local', 'Modo local');
+        updateAuthorCounts();
+        renderSidebarTags();
+        renderNotes();
+    }
+
+    function saveLocalNotes() {
+        try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(notes));
+        } catch (e) {
+            console.error('Error guardando en almacenamiento local:', e);
+        }
+        notes.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        updateAuthorCounts();
+        renderSidebarTags();
+        renderNotes();
+    }
+
+    // Configuración de tu proyecto de Firebase (nuestras-notas-m8j)
+    const USER_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCfQ6Zwy7WG6gZOPhg6-sgjFAsBreTInk4",
+        authDomain: "nuestras-notas-m8j.firebaseapp.com",
+        projectId: "nuestras-notas-m8j",
+        storageBucket: "nuestras-notas-m8j.firebasestorage.app",
+        messagingSenderId: "41559035203",
+        appId: "1:41559035203:web:23e6338dac62c68ce0f3f6",
+        measurementId: "G-2E3TDKMBMM"
+    };
+
+    async function initFirebase() {
+        try {
+            app = initializeApp(USER_FIREBASE_CONFIG);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            setSyncStatus('connecting', 'Conectando...');
+
+            // Iniciar sesión de forma anónima directamente en tu proyecto de Firebase
+            await signInAnonymously(auth);
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    currentUser = user;
+                    subscribeToNotes();
+                }
+            });
+        } catch (error) {
+            console.error('Error iniciando Firebase, activando modo local:', error);
+            useLocalMode = true;
+            loadLocalNotes();
+            showToast('Conectado en modo local (sin nube).', 'info');
+        }
+    }
+
+    function getSharedNotesCollection() {
+        return collection(db, 'artifacts', appId, 'public', 'data', 'notes');
+    }
+
+    function getSharedNoteDoc(noteId) {
+        return doc(db, 'artifacts', appId, 'public', 'data', 'notes', noteId);
+    }
+
+    function subscribeToNotes() {
+        if (unsubscribeNotes) unsubscribeNotes();
+
+        const notesRef = getSharedNotesCollection();
+        unsubscribeNotes = onSnapshot(
+            notesRef,
+            (snapshot) => {
+                const loaded = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    loaded.push({ id: docSnap.id, author: data.author || 'Juanjo', ...data });
+                });
+                loaded.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                notes = loaded;
+
+                document.getElementById('loading-state').classList.add('hidden');
+                setSyncStatus('synced', 'En línea');
+                updateAuthorCounts();
+                renderSidebarTags();
+                renderNotes();
+            },
+            (error) => {
+                console.error('Error en suscripción Firestore:', error);
+                setSyncStatus('error', 'Error de sync');
+                showToast('No se pudieron cargar los escritos.', 'error');
+            }
+        );
+    }
+
+    // =========================================================================
+    // 3. VERIFICACIÓN DE CONTRASEÑA CON FECHA (30/08/2026) Y CRUD
+    // =========================================================================
+    function requestPasswordVerification(subtitle, onSuccess) {
+        pendingProtectedAction = onSuccess;
+        const modal = document.getElementById('password-modal');
+        const input = document.getElementById('password-date-input');
+        const errorEl = document.getElementById('password-error');
+        document.getElementById('password-modal-subtitle').textContent = subtitle || 'Ingresa la fecha clave para continuar';
+
+        input.value = '';
+        errorEl.classList.add('hidden');
+        modal.classList.remove('hidden');
+        setTimeout(() => input.focus(), 50);
+    }
+
+    function closePasswordModal() {
+        document.getElementById('password-modal').classList.add('hidden');
+        pendingProtectedAction = null;
+    }
+
+    async function createNote({ title, content, author, color = 'default', pinned = false, tags = [] }) {
+        const targetAuthor = author || state.activeAuthor;
+        const cleanTags = [...new Set(tags.map(t => t.trim()).filter(Boolean))];
+        const now = Date.now();
+
+        if (useLocalMode) {
+            notes.unshift({
+                id: 'local_' + now + '_' + Math.random().toString(36).slice(2, 8),
+                title: title.trim(),
+                content: content.trim(),
+                author: targetAuthor,
+                color,
+                pinned,
+                tags: cleanTags,
+                createdAt: now,
+                updatedAt: now
+            });
+            saveLocalNotes();
+            showToast(`Escrito publicado en ${targetAuthor}`);
+            return;
+        }
+
+        if (!currentUser) return;
+        setSyncStatus('saving', 'Guardando...');
+        try {
+            await addDoc(getSharedNotesCollection(), {
+                title: title.trim(),
+                content: content.trim(),
+                author: targetAuthor,
+                color,
+                pinned,
+                tags: cleanTags,
+                createdAt: now,
+                updatedAt: now
+            });
+            setSyncStatus('synced', 'En línea');
+            showToast(`Escrito publicado en ${targetAuthor}`);
+        } catch (err) {
+            console.error('Error creando nota:', err);
+            setSyncStatus('error', 'Error');
+            showToast('Error al guardar el escrito', 'error');
+        }
+    }
+
+    async function updateNote(noteId, updates) {
+        if (!noteId) return;
+
+        if (useLocalMode) {
+            const idx = notes.findIndex(n => n.id === noteId);
+            if (idx !== -1) {
+                notes[idx] = { ...notes[idx], ...updates, updatedAt: Date.now() };
+                saveLocalNotes();
+            }
+            return;
+        }
+
+        if (!currentUser) return;
+        setSyncStatus('saving', 'Guardando...');
+        try {
+            await updateDoc(getSharedNoteDoc(noteId), {
+                ...updates,
+                updatedAt: Date.now()
+            });
+            setSyncStatus('synced', 'En línea');
+        } catch (err) {
+            console.error('Error actualizando nota:', err);
+            setSyncStatus('error', 'Error');
+            showToast('Error al actualizar el escrito', 'error');
+        }
+    }
+
+    async function deleteNoteById(noteId) {
+        if (!noteId) return;
+
+        if (useLocalMode) {
+            notes = notes.filter(n => n.id !== noteId);
+            saveLocalNotes();
+            showToast('Escrito eliminado');
+            return;
+        }
+
+        if (!currentUser) return;
+        setSyncStatus('saving', 'Eliminando...');
+        try {
+            await deleteDoc(getSharedNoteDoc(noteId));
+            setSyncStatus('synced', 'En línea');
+            showToast('Escrito eliminado');
+        } catch (err) {
+            console.error('Error eliminando nota:', err);
+            setSyncStatus('error', 'Error');
+            showToast('Error al eliminar el escrito', 'error');
+        }
+    }
+
+    // =========================================================================
+    // 4. SUBIDA DE ARCHIVOS (.txt, .md) Y DRAG & DROP (CON CONTRASEÑA)
+    // =========================================================================
+    function readFileAsText(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result || '');
+            reader.onerror = () => reject(reader.error);
+            reader.readAsText(file, 'UTF-8');
+        });
+    }
+
+    async function handleFilesUpload(fileList) {
+        const validFiles = Array.from(fileList).filter(file =>
+            file.name.toLowerCase().endsWith('.txt') ||
+            file.name.toLowerCase().endsWith('.md') ||
+            file.type.startsWith('text/')
+        );
+
+        if (validFiles.length === 0) {
+            showToast('Solo se admiten archivos .txt o .md', 'error');
+            return;
+        }
+
+        const prepared = [];
+        for (const file of validFiles) {
+            try {
+                const text = await readFileAsText(file);
+                const cleanTitle = file.name.replace(/\.(txt|md)$/i, '');
+                prepared.push({
+                    title: cleanTitle || 'Sin título',
+                    content: text,
+                    author: state.activeAuthor,
+                    tags: ['Importado']
+                });
+            } catch (err) {
+                console.error('Error leyendo archivo:', file.name, err);
+            }
+        }
+
+        if (prepared.length === 0) {
+            showToast('No se pudo leer el contenido del archivo', 'error');
+            return;
+        }
+
+        requestPasswordVerification(
+            `Subir ${prepared.length} archivo(s) a ${state.activeAuthor}`,
+            async () => {
+                for (const item of prepared) {
+                    await createNote(item);
+                }
+            }
+        );
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE APARTADOS, ETIQUETAS Y TARJETAS
+    // =========================================================================
+    function updateAuthorCounts() {
+        const countJuanjo = notes.filter(n => (n.author || 'Juanjo') === 'Juanjo').length;
+        const countMajito = notes.filter(n => (n.author || 'Juanjo') === 'Majito').length;
+        document.getElementById('count-juanjo').textContent = countJuanjo;
+        document.getElementById('count-majito').textContent = countMajito;
+    }
+
+    function setActiveAuthor(author) {
+        state.activeAuthor = author;
+        state.activeFilter = { type: 'all', value: null };
+
+        // Actualizar estilos de pestañas
+        document.querySelectorAll('.author-tab').forEach(btn => {
+            const isSelected = btn.dataset.authorTab === author;
+            const badge = btn.querySelector('span[id^="count-"]');
+            if (isSelected) {
+                btn.className = 'author-tab flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all bg-white dark:bg-zinc-900 text-stone-900 dark:text-amber-400 shadow-sm';
+                if (badge) badge.className = 'text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300';
+            } else {
+                btn.className = 'author-tab flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-200';
+                if (badge) badge.className = 'text-xs px-2 py-0.5 rounded-full bg-stone-300/60 dark:bg-zinc-700 text-stone-700 dark:text-zinc-300';
+            }
+        });
+
+        // Sincronizar placeholder y selector de autor en la caja de creación
+        document.getElementById('compose-placeholder').textContent = `Escribe un nuevo escrito para ${author}...`;
+        document.getElementById('compose-author').value = author;
+
+        updateSidebarActiveUI();
+        renderSidebarTags();
+        renderNotes();
+    }
+
+    function renderSidebarTags() {
+        const tagCounts = {};
+        notes
+            .filter(n => (n.author || 'Juanjo') === state.activeAuthor)
+            .forEach(n => {
+                (n.tags || []).forEach(t => {
+                    tagCounts[t] = (tagCounts[t] || 0) + 1;
+                });
+            });
+
+        const existingTags = Object.keys(tagCounts).sort((a, b) => a.localeCompare(b));
+        const displayTags = existingTags.length > 0 ? existingTags : SUGGESTED_TAGS;
+        const listEl = document.getElementById('sidebar-tags-list');
+        listEl.innerHTML = '';
+
+        displayTags.forEach(tag => {
+            const count = tagCounts[tag] || 0;
+            const isActive = state.activeFilter.type === 'tag' && state.activeFilter.value === tag;
+            const btn = document.createElement('button');
+            btn.className = `sidebar-item flex items-center justify-between px-4 py-2 rounded-r-full -ml-3 pl-6 text-sm font-medium transition-colors ${
+                isActive
+                    ? 'bg-amber-100/80 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200'
+                    : 'text-stone-600 dark:text-zinc-400 hover:bg-stone-200/60 dark:hover:bg-zinc-800'
+            }`;
+            btn.innerHTML = `
+                    <span class="flex items-center gap-3 truncate">
+                        <i data-lucide="tag" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">${escapeHTML(tag)}</span>
+                    </span>
+                    ${count > 0 ? `<span class="text-xs opacity-70">${count}</span>` : ''}
+                `;
+            btn.addEventListener('click', () => {
+                state.activeFilter = { type: 'tag', value: tag };
+                updateSidebarActiveUI();
+                renderSidebarTags();
+                renderNotes();
+                closeMobileSidebar();
+            });
+            listEl.appendChild(btn);
+        });
+
+        lucide.createIcons();
+    }
+
+    function updateSidebarActiveUI() {
+        document.querySelectorAll('#sidebar > .sidebar-item').forEach(btn => {
+            const filterType = btn.dataset.filter;
+            const isActive = state.activeFilter.type === filterType;
+            if (isActive) {
+                btn.className = 'sidebar-item active flex items-center gap-3 px-4 py-2.5 rounded-r-full -ml-3 pl-6 text-sm font-medium transition-colors bg-amber-100/80 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200';
+            } else {
+                btn.className = 'sidebar-item flex items-center gap-3 px-4 py-2.5 rounded-r-full -ml-3 pl-6 text-sm font-medium text-stone-600 dark:text-zinc-400 hover:bg-stone-200/60 dark:hover:bg-zinc-800 transition-colors';
+            }
+        });
+
+        const filterBar = document.getElementById('active-filter-bar');
+        const filterLabel = document.getElementById('active-filter-label');
+        if (state.activeFilter.type === 'tag') {
+            filterLabel.textContent = `Mostrando etiqueta en ${state.activeAuthor}: #${state.activeFilter.value}`;
+            filterBar.classList.remove('hidden');
+        } else if (state.activeFilter.type === 'pinned') {
+            filterLabel.textContent = `Mostrando escritos fijados de ${state.activeAuthor}`;
+            filterBar.classList.remove('hidden');
+        } else {
+            filterBar.classList.add('hidden');
+        }
+    }
+
+    function getFilteredNotes() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return notes.filter(note => {
+            // Filtrar por apartado (Juanjo o Majito)
+            if ((note.author || 'Juanjo') !== state.activeAuthor) return false;
+
+            // Filtrar por sidebar
+            if (state.activeFilter.type === 'pinned' && !note.pinned) return false;
+            if (state.activeFilter.type === 'tag' && !(note.tags || []).includes(state.activeFilter.value)) return false;
+
+            // Filtrar por búsqueda
+            if (q) {
+                const inTitle = (note.title || '').toLowerCase().includes(q);
+                const inContent = (note.content || '').toLowerCase().includes(q);
+                const inTags = (note.tags || []).some(t => t.toLowerCase().includes(q));
+                if (!inTitle && !inContent && !inTags) return false;
+            }
+            return true;
+        });
+    }
+
+    function renderNotes() {
+        const filtered = getFilteredNotes();
+        const pinned = filtered.filter(n => n.pinned);
+        const others = filtered.filter(n => !n.pinned);
+
+        const emptyState = document.getElementById('empty-state');
+        const pinnedSection = document.getElementById('pinned-section');
+        const othersSection = document.getElementById('others-section');
+        const pinnedContainer = document.getElementById('pinned-container');
+        const othersContainer = document.getElementById('others-container');
+        const othersHeading = document.getElementById('others-heading');
+
+        // Aplicar modo cuadrícula o lista
+        const layoutClass = state.viewMode === 'list'
+            ? 'flex flex-col gap-3 max-w-2xl mx-auto'
+            : 'masonry-grid';
+        pinnedContainer.className = layoutClass;
+        othersContainer.className = layoutClass;
+
+        if (filtered.length === 0) {
+            pinnedSection.classList.add('hidden');
+            othersSection.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+
+            const hasQueryOrFilter = state.searchQuery.trim() || state.activeFilter.type !== 'all';
+            document.getElementById('empty-title').textContent = hasQueryOrFilter
+                ? 'No se encontraron escritos'
+                : `Aún no hay escritos de ${state.activeAuthor}`;
+            document.getElementById('empty-subtitle').textContent = hasQueryOrFilter
+                ? 'Prueba con otra búsqueda o limpia el filtro activo.'
+                : 'Empieza escribiendo en la caja superior o sube un texto desde tu dispositivo.';
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+        pinnedContainer.innerHTML = '';
+        othersContainer.innerHTML = '';
+
+        if (pinned.length > 0) {
+            pinnedSection.classList.remove('hidden');
+            pinned.forEach(note => pinnedContainer.appendChild(createNoteCard(note)));
+        } else {
+            pinnedSection.classList.add('hidden');
+        }
+
+        if (others.length > 0) {
+            othersSection.classList.remove('hidden');
+            othersHeading.classList.toggle('hidden', pinned.length === 0);
+            others.forEach(note => othersContainer.appendChild(createNoteCard(note)));
+        } else {
+            othersSection.classList.add('hidden');
+        }
+
+        lucide.createIcons();
+    }
+
+    function createNoteCard(note) {
+        const colorObj = getColorObj(note.color);
+        const card = document.createElement('article');
+        card.className = `masonry-item group relative rounded-2xl border p-4 cursor-pointer transition-all hover:shadow-md ${colorObj.bg} ${colorObj.border}`;
+
+        const tagsHtml = (note.tags || []).slice(0, 4).map(tag => `
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/5 dark:bg-white/10 text-stone-700 dark:text-zinc-300">
+                    #${escapeHTML(tag)}
+                </span>
+            `).join('');
+
+        const extraTags = (note.tags || []).length > 4
+            ? `<span class="text-[11px] text-stone-500 dark:text-zinc-400">+${note.tags.length - 4}</span>`
+            : '';
+
+        card.innerHTML = `
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                    ${note.title ? `<h3 class="font-semibold text-base leading-snug text-stone-900 dark:text-zinc-100 break-words">${escapeHTML(note.title)}</h3>` : '<span></span>'}
+                    <button type="button" class="btn-card-pin opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 -mt-1 -mr-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-opacity ${note.pinned ? 'opacity-100 text-amber-600 dark:text-amber-400' : 'text-stone-400 dark:text-zinc-500'}" title="${note.pinned ? 'Desfijar' : 'Fijar'}">
+                        <i data-lucide="pin" class="w-4 h-4 ${note.pinned ? 'fill-current' : ''}"></i>
+                    </button>
+                </div>
+                ${note.content ? `<p class="text-sm text-stone-700 dark:text-zinc-300 whitespace-pre-wrap break-words line-clamp-6 leading-relaxed mb-3">${escapeHTML(note.content)}</p>` : ''}
+                ${(tagsHtml || extraTags) ? `<div class="flex flex-wrap items-center gap-1.5 mb-2.5">${tagsHtml}${extraTags}</div>` : ''}
+                <div class="flex items-center justify-between text-[11px] text-stone-400 dark:text-zinc-500 pt-1">
+                    <span>${formatDate(note.updatedAt || note.createdAt)}</span>
+                    <button type="button" class="btn-card-delete opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/20 hover:text-red-600 dark:hover:text-red-400 transition-all" title="Eliminar escrito">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `;
+
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-card-pin') || e.target.closest('.btn-card-delete')) return;
+            openEditModal(note);
+        });
+
+        card.querySelector('.btn-card-pin').addEventListener('click', (e) => {
+            e.stopPropagation();
+            requestPasswordVerification(
+                note.pinned ? 'Desfijar este escrito' : 'Fijar este escrito',
+                async () => {
+                    await updateNote(note.id, { pinned: !note.pinned });
+                    showToast(note.pinned ? 'Escrito desfijado' : 'Escrito fijado');
+                }
+            );
+        });
+
+        card.querySelector('.btn-card-delete').addEventListener('click', (e) => {
+            e.stopPropagation();
+            requestPasswordVerification(
+                'Eliminar este escrito permanentemente',
+                async () => {
+                    await deleteNoteById(note.id);
+                }
+            );
+        });
+
+        return card;
+    }
+
+    // =========================================================================
+    // 6. CAJA DE CREACIÓN ESTILO GOOGLE KEEP
+    // =========================================================================
+    function applyComposeColor(colorId) {
+        state.compose.color = colorId;
+        const box = document.getElementById('compose-box');
+        const colorObj = getColorObj(colorId);
+        box.className = `rounded-2xl shadow-sm hover:shadow-md border transition-all overflow-hidden ${colorObj.bg} ${colorObj.border}`;
+        renderComposeColors();
+    }
+
+    function renderComposeColors() {
+        const container = document.getElementById('compose-color-picker');
+        container.innerHTML = '';
+        NOTE_COLORS.forEach(c => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.title = c.name;
+            const isSelected = state.compose.color === c.id;
+            btn.className = `w-6 h-6 rounded-full border transition-transform hover:scale-110 ${c.dot} ${isSelected ? 'ring-2 ring-amber-500 ring-offset-2 dark:ring-offset-zinc-800 scale-110' : 'border-black/15 dark:border-white/20'}`;
+            btn.addEventListener('click', () => applyComposeColor(c.id));
+            container.appendChild(btn);
+        });
+    }
+
+    function renderComposeTags() {
+        const container = document.getElementById('compose-tags-container');
+        const input = document.getElementById('compose-tag-input');
+        container.querySelectorAll('.compose-tag-chip').forEach(el => el.remove());
+
+        state.compose.tags.forEach((tag, idx) => {
+            const chip = document.createElement('span');
+            chip.className = 'compose-tag-chip inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10 text-stone-700 dark:text-zinc-200';
+            chip.innerHTML = `
+                    <span>#${escapeHTML(tag)}</span>
+                    <button type="button" class="hover:text-red-500 transition-colors" aria-label="Quitar etiqueta">&times;</button>
+                `;
+            chip.querySelector('button').addEventListener('click', () => {
+                state.compose.tags.splice(idx, 1);
+                renderComposeTags();
+            });
+            container.insertBefore(chip, input);
+        });
+    }
+
+    function expandCompose() {
+        if (state.compose.isExpanded) return;
+        state.compose.isExpanded = true;
+        document.getElementById('compose-collapsed').classList.add('hidden');
+        const expanded = document.getElementById('compose-expanded');
+        expanded.classList.remove('hidden');
+        expanded.classList.add('flex');
+        document.getElementById('compose-author').value = state.activeAuthor;
+        renderComposeColors();
+        renderComposeTags();
+        document.getElementById('compose-content').focus();
+    }
+
+    function collapseCompose(reset = false) {
+        state.compose.isExpanded = false;
+        const expanded = document.getElementById('compose-expanded');
+        expanded.classList.add('hidden');
+        expanded.classList.remove('flex');
+        document.getElementById('compose-collapsed').classList.remove('hidden');
+
+        if (reset) {
+            document.getElementById('compose-title').value = '';
+            document.getElementById('compose-content').value = '';
+            document.getElementById('compose-content').style.height = 'auto';
+            document.getElementById('compose-tag-input').value = '';
+            state.compose.pinned = false;
+            state.compose.tags = [];
+            updateComposePinUI();
+            applyComposeColor('default');
+            renderComposeTags();
+        }
+    }
+
+    function updateComposePinUI() {
+        const btn = document.getElementById('btn-compose-pin');
+        if (state.compose.pinned) {
+            btn.classList.add('text-amber-600', 'dark:text-amber-400', 'bg-amber-100/60', 'dark:bg-amber-500/20');
+        } else {
+            btn.classList.remove('text-amber-600', 'dark:text-amber-400', 'bg-amber-100/60', 'dark:bg-amber-500/20');
+        }
+    }
+
+    function initComposeBox() {
+        const collapsed = document.getElementById('compose-collapsed');
+        const contentArea = document.getElementById('compose-content');
+        const tagInput = document.getElementById('compose-tag-input');
+
+        collapsed.addEventListener('click', (e) => {
+            if (e.target.closest('#btn-compose-upload')) return;
+            expandCompose();
+        });
+
+        contentArea.addEventListener('input', () => {
+            contentArea.style.height = 'auto';
+            contentArea.style.height = Math.min(contentArea.scrollHeight, 384) + 'px';
+        });
+
+        document.getElementById('btn-compose-pin').addEventListener('click', () => {
+            state.compose.pinned = !state.compose.pinned;
+            updateComposePinUI();
+        });
+
+        tagInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                const val = tagInput.value.replace(/^#/, '').trim();
+                if (val && !state.compose.tags.includes(val)) {
+                    state.compose.tags.push(val);
+                    renderComposeTags();
+                }
+                tagInput.value = '';
+            }
+        });
+
+        document.getElementById('btn-compose-cancel').addEventListener('click', () => {
+            collapseCompose(true);
+        });
+
+        document.getElementById('btn-compose-save').addEventListener('click', () => {
+            const title = document.getElementById('compose-title').value.trim();
+            const content = document.getElementById('compose-content').value.trim();
+            const author = document.getElementById('compose-author').value;
+
+            if (!title && !content) {
+                showToast('Escribe un título o contenido antes de guardar', 'info');
+                return;
+            }
+
+            // Agregar etiqueta pendiente si el usuario no presionó Enter
+            const pendingTag = tagInput.value.replace(/^#/, '').trim();
+            if (pendingTag && !state.compose.tags.includes(pendingTag)) {
+                state.compose.tags.push(pendingTag);
+                tagInput.value = '';
+            }
+
+            const notePayload = {
+                title,
+                content,
+                author,
+                color: state.compose.color,
+                pinned: state.compose.pinned,
+                tags: [...state.compose.tags]
+            };
+
+            requestPasswordVerification(`Publicar escrito en ${author}`, async () => {
+                await createNote(notePayload);
+                if (author !== state.activeAuthor) {
+                    setActiveAuthor(author);
+                }
+                collapseCompose(true);
+            });
+        });
+
+        // Cerrar caja si se hace clic fuera y está vacía
+        document.addEventListener('click', (e) => {
+            const box = document.getElementById('compose-box');
+            if (!state.compose.isExpanded || box.contains(e.target)) return;
+            const title = document.getElementById('compose-title').value.trim();
+            const content = document.getElementById('compose-content').value.trim();
+            if (!title && !content && state.compose.tags.length === 0) {
+                collapseCompose(false);
+            }
+        });
+    }
+
+    // =========================================================================
+    // 7. MODAL DE LECTURA Y EDICIÓN
+    // =========================================================================
+    function applyEditColor(colorId) {
+        if (!state.editingNote) return;
+        state.editingNote.color = colorId;
+        const card = document.getElementById('edit-modal-card');
+        const colorObj = getColorObj(colorId);
+        card.className = `animate-modal w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl border flex flex-col overflow-hidden transition-colors ${colorObj.bg} ${colorObj.border}`;
+        renderEditColors();
+    }
+
+    function renderEditColors() {
+        const container = document.getElementById('edit-color-picker');
+        container.innerHTML = '';
+        if (!state.editingNote) return;
+
+        NOTE_COLORS.forEach(c => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.title = c.name;
+            const isSelected = (state.editingNote.color || 'default') === c.id;
+            btn.className = `w-6 h-6 rounded-full border transition-transform hover:scale-110 ${c.dot} ${isSelected ? 'ring-2 ring-amber-500 ring-offset-2 dark:ring-offset-zinc-800 scale-110' : 'border-black/15 dark:border-white/20'}`;
+            btn.addEventListener('click', () => applyEditColor(c.id));
+            container.appendChild(btn);
+        });
+    }
+
+    function renderEditTags() {
+        const container = document.getElementById('edit-tags-container');
+        const input = document.getElementById('edit-tag-input');
+        container.querySelectorAll('.edit-tag-chip').forEach(el => el.remove());
+        if (!state.editingNote) return;
+
+        (state.editingNote.tags || []).forEach((tag, idx) => {
+            const chip = document.createElement('span');
+            chip.className = 'edit-tag-chip inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-black/5 dark:bg-white/10 text-stone-700 dark:text-zinc-200';
+            chip.innerHTML = `
+                    <span>#${escapeHTML(tag)}</span>
+                    <button type="button" class="hover:text-red-500 transition-colors" aria-label="Quitar etiqueta">&times;</button>
+                `;
+            chip.querySelector('button').addEventListener('click', () => {
+                state.editingNote.tags.splice(idx, 1);
+                renderEditTags();
+            });
+            container.insertBefore(chip, input);
+        });
+    }
+
+    function updateWordCount() {
+        const text = document.getElementById('edit-content').value || '';
+        const trimmed = text.trim();
+        const words = trimmed ? trimmed.split(/\s+/).length : 0;
+        const chars = text.length;
+        document.getElementById('edit-word-count').textContent = `${words} ${words === 1 ? 'palabra' : 'palabras'} · ${chars} caracteres`;
+    }
+
+    function updateEditPinUI() {
+        const btn = document.getElementById('btn-edit-pin');
+        if (state.editingNote && state.editingNote.pinned) {
+            btn.classList.add('text-amber-600', 'dark:text-amber-400', 'bg-amber-100/60', 'dark:bg-amber-500/20');
+        } else {
+            btn.classList.remove('text-amber-600', 'dark:text-amber-400', 'bg-amber-100/60', 'dark:bg-amber-500/20');
+        }
+    }
+
+    function openEditModal(note) {
+        state.editingNote = {
+            ...note,
+            author: note.author || 'Juanjo',
+            color: note.color || 'default',
+            pinned: Boolean(note.pinned),
+            tags: [...(note.tags || [])]
+        };
+
+        document.getElementById('edit-title').value = state.editingNote.title || '';
+        document.getElementById('edit-content').value = state.editingNote.content || '';
+        document.getElementById('edit-author').value = state.editingNote.author;
+        document.getElementById('edit-tag-input').value = '';
+        document.getElementById('edit-date').textContent = `Editado: ${formatDate(note.updatedAt || note.createdAt)}`;
+
+        applyEditColor(state.editingNote.color);
+        updateEditPinUI();
+        renderEditTags();
+        updateWordCount();
+
+        document.getElementById('edit-modal').classList.remove('hidden');
+        lucide.createIcons();
+    }
+
+    function closeEditModal() {
+        document.getElementById('edit-modal').classList.add('hidden');
+        state.editingNote = null;
+    }
+
+    function initEditModal() {
+        const modal = document.getElementById('edit-modal');
+        const contentArea = document.getElementById('edit-content');
+        const tagInput = document.getElementById('edit-tag-input');
+
+        contentArea.addEventListener('input', updateWordCount);
+
+        document.getElementById('btn-edit-close-x').addEventListener('click', closeEditModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeEditModal();
+        });
+
+        document.getElementById('btn-edit-pin').addEventListener('click', () => {
+            if (!state.editingNote) return;
+            state.editingNote.pinned = !state.editingNote.pinned;
+            updateEditPinUI();
+        });
+
+        tagInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                if (!state.editingNote) return;
+                const val = tagInput.value.replace(/^#/, '').trim();
+                if (val && !state.editingNote.tags.includes(val)) {
+                    state.editingNote.tags.push(val);
+                    renderEditTags();
+                }
+                tagInput.value = '';
+            }
+        });
+
+        document.getElementById('btn-edit-download').addEventListener('click', () => {
+            if (!state.editingNote) return;
+            const title = document.getElementById('edit-title').value.trim() || 'escrito';
+            const content = document.getElementById('edit-content').value;
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${title.replace(/[^a-z0-9áéíóúñ_\-\s]/gi, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Escrito descargado como .txt');
+        });
+
+        document.getElementById('btn-edit-delete').addEventListener('click', () => {
+            if (!state.editingNote) return;
+            const targetId = state.editingNote.id;
+            requestPasswordVerification('Eliminar este escrito permanentemente', async () => {
+                await deleteNoteById(targetId);
+                closeEditModal();
+            });
+        });
+
+        document.getElementById('btn-edit-save').addEventListener('click', () => {
+            if (!state.editingNote) return;
+            const pendingTag = tagInput.value.replace(/^#/, '').trim();
+            if (pendingTag && !state.editingNote.tags.includes(pendingTag)) {
+                state.editingNote.tags.push(pendingTag);
+                tagInput.value = '';
+            }
+
+            const targetId = state.editingNote.id;
+            const updates = {
+                title: document.getElementById('edit-title').value.trim(),
+                content: document.getElementById('edit-content').value.trim(),
+                author: document.getElementById('edit-author').value,
+                color: state.editingNote.color,
+                pinned: state.editingNote.pinned,
+                tags: [...state.editingNote.tags]
+            };
+
+            requestPasswordVerification('Guardar cambios en este escrito', async () => {
+                await updateNote(targetId, updates);
+                showToast('Cambios guardados');
+                closeEditModal();
+            });
+        });
+    }
+
+    // =========================================================================
+    // 8. MODAL DE CONTRASEÑA, NAVEGACIÓN, TEMA, VISTA Y DRAG & DROP
+    // =========================================================================
+    function initPasswordModal() {
+        const modal = document.getElementById('password-modal');
+        const form = document.getElementById('password-form');
+        const input = document.getElementById('password-date-input');
+        const errorEl = document.getElementById('password-error');
+
+        document.getElementById('btn-password-cancel').addEventListener('click', closePasswordModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closePasswordModal();
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const entered = input.value.trim();
+            if (entered !== VALID_PASSWORD_DATE) {
+                errorEl.classList.remove('hidden');
+                input.focus();
+                input.select();
+                return;
+            }
+
+            errorEl.classList.add('hidden');
+            const action = pendingProtectedAction;
+            closePasswordModal();
+            if (typeof action === 'function') {
+                await action();
+            }
+        });
+    }
+
+    function openMobileSidebar() {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+    }
+
+    function applyTheme(theme) {
+        state.theme = theme;
+        const html = document.documentElement;
+        const icon = document.getElementById('icon-theme');
+        if (theme === 'dark') {
+            html.classList.add('dark');
+            icon.setAttribute('data-lucide', 'sun');
+        } else {
+            html.classList.remove('dark');
+            icon.setAttribute('data-lucide', 'moon');
+        }
+        lucide.createIcons();
+    }
+
+    function initGlobalControls() {
+        // Sidebar móvil
+        document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                openMobileSidebar();
+            } else {
+                closeMobileSidebar();
+            }
+        });
+        document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+        // Logo home
+        document.getElementById('logo-home').addEventListener('click', () => {
+            state.searchQuery = '';
+            state.activeFilter = { type: 'all', value: null };
+            document.getElementById('search-input').value = '';
+            document.getElementById('btn-clear-search').classList.add('hidden');
+            updateSidebarActiveUI();
+            renderSidebarTags();
+            renderNotes();
+        });
+
+        // Filtros fijos del sidebar
+        document.querySelectorAll('#sidebar > .sidebar-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.activeFilter = { type: btn.dataset.filter, value: null };
+                updateSidebarActiveUI();
+                renderSidebarTags();
+                renderNotes();
+                closeMobileSidebar();
+            });
+        });
+
+        document.getElementById('btn-clear-filter').addEventListener('click', () => {
+            state.activeFilter = { type: 'all', value: null };
+            updateSidebarActiveUI();
+            renderSidebarTags();
+            renderNotes();
+        });
+
+        // Pestañas Juanjo / Majito
+        document.querySelectorAll('.author-tab').forEach(btn => {
+            btn.addEventListener('click', () => setActiveAuthor(btn.dataset.authorTab));
+        });
+
+        // Búsqueda
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('btn-clear-search');
+        searchInput.addEventListener('input', () => {
+            state.searchQuery = searchInput.value;
+            clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+            renderNotes();
+        });
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            state.searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            renderNotes();
+            searchInput.focus();
+        });
+
+        // Vista cuadrícula / lista
+        document.getElementById('btn-toggle-view').addEventListener('click', () => {
+            state.viewMode = state.viewMode === 'grid' ? 'list' : 'grid';
+            const icon = document.getElementById('icon-view-mode');
+            icon.setAttribute('data-lucide', state.viewMode === 'grid' ? 'layout-list' : 'layout-grid');
+            renderNotes();
+        });
+
+        // Tema claro / oscuro
+        document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+            applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        });
+
+        // Subida de archivos
+        const fileInput = document.getElementById('file-upload-input');
+        const triggerFileDialog = () => fileInput.click();
+        document.getElementById('btn-header-upload').addEventListener('click', triggerFileDialog);
+        document.getElementById('btn-compose-upload').addEventListener('click', triggerFileDialog);
+        document.getElementById('btn-empty-upload').addEventListener('click', triggerFileDialog);
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFilesUpload(e.target.files);
+                fileInput.value = '';
+            }
+        });
+
+        // Drag & Drop en toda la ventana
+        let dragCounter = 0;
+        const dragOverlay = document.getElementById('drag-overlay');
+
+        window.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            dragCounter++;
+            dragOverlay.classList.remove('hidden');
+        });
+        window.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+        window.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dragCounter--;
+            if (dragCounter <= 0) {
+                dragCounter = 0;
+                dragOverlay.classList.add('hidden');
+            }
+        });
+        window.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragCounter = 0;
+            dragOverlay.classList.add('hidden');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleFilesUpload(e.dataTransfer.files);
+            }
+        });
+
+        // Tecla Escape para cerrar modales
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!document.getElementById('password-modal').classList.contains('hidden')) {
+                    closePasswordModal();
+                } else if (!document.getElementById('edit-modal').classList.contains('hidden')) {
+                    closeEditModal();
+                }
+            }
+        });
+    }
+
+    // =========================================================================
+    // 9. UTILIDADES (TOASTS, ESTADO DE SYNC, FORMATO)
+    // =========================================================================
+    function getColorObj(colorId) {
+        return NOTE_COLORS.find(c => c.id === colorId) || NOTE_COLORS[0];
+    }
+
+    function setSyncStatus(status, text) {
+        const dot = document.getElementById('sync-dot');
+        const label = document.getElementById('sync-text');
+        label.textContent = text;
+        dot.className = 'w-2 h-2 rounded-full';
+
+        if (status === 'synced') {
+            dot.classList.add('bg-emerald-500');
+        } else if (status === 'saving' || status === 'connecting') {
+            dot.classList.add('bg-amber-400', 'animate-pulse');
+        } else if (status === 'local') {
+            dot.classList.add('bg-sky-400');
+        } else {
+            dot.classList.add('bg-red-500');
+        }
+    }
+
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const bgClass = type === 'error'
+            ? 'bg-red-600 text-white'
+            : type === 'info'
+                ? 'bg-zinc-800 dark:bg-zinc-200 text-white dark:text-zinc-900'
+                : 'bg-stone-900 dark:bg-amber-500 text-white dark:text-zinc-950';
+
+        toast.className = `pointer-events-auto animate-modal px-4 py-2.5 rounded-2xl shadow-lg text-sm font-medium ${bgClass}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.25s ease';
+            setTimeout(() => toast.remove(), 260);
+        }, 3000);
+    }
+
+    function escapeHTML(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatDate(timestamp) {
+        if (!timestamp) return '';
+        try {
+            return new Intl.DateTimeFormat('es-ES', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            }).format(new Date(timestamp));
+        } catch {
+            return '';
+        }
+    }
+
+    // =========================================================================
+    // 10. ARRANQUE DE LA APLICACIÓN
+    // =========================================================================
+    initComposeBox();
+    initEditModal();
+    initPasswordModal();
+    initGlobalControls();
+    applyTheme('dark');
+    lucide.createIcons();
+    initFirebase();
+</script>
+</body>
+</html>
