@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nuestros Escritos — Juanjo & Majito</title>
+    <title>Nuestros Escritos — Juanjo 🕷️ & Majito 🌙</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -77,7 +77,7 @@
         }
     </style>
 </head>
-<body class="bg-stone-50 text-stone-800 dark:bg-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col selection:bg-amber-200 dark:selection:bg-amber-700">
+<body class="bg-stone-50 text-stone-800 dark:bg-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col selection:bg-pink-200 dark:selection:bg-pink-400/40">
 
 <!-- ==================== BARRA SUPERIOR (NAVBAR) ==================== -->
 <header class="sticky top-0 z-30 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4">
@@ -88,7 +88,7 @@
             <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
         <div class="flex items-center gap-2 cursor-pointer" id="logo-home">
-            <div class="w-9 h-9 rounded-xl bg-amber-400 dark:bg-amber-500 flex items-center justify-center text-stone-900 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-pink-300 dark:bg-pink-300 flex items-center justify-center text-stone-900 shadow-sm">
                 <i data-lucide="feather" class="w-5 h-5"></i>
             </div>
             <span class="text-lg sm:text-xl font-semibold tracking-tight hidden sm:inline">Nuestros Escritos</span>
@@ -114,14 +114,14 @@
     <!-- Derecha: Acciones, Estado Nube y Perfil -->
     <div class="flex items-center gap-1 sm:gap-2 shrink-0">
         <!-- Botón Rápido Subir Archivo -->
-        <button id="btn-header-upload" title="Subir texto" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-900 dark:text-amber-300 text-sm font-medium transition-colors">
+        <button id="btn-header-upload" title="Subir texto" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-pink-100 hover:bg-pink-200 dark:bg-pink-300/20 dark:hover:bg-pink-300/30 text-pink-900 dark:text-pink-200 text-sm font-medium transition-colors">
             <i data-lucide="upload" class="w-4 h-4"></i>
             <span class="hidden md:inline">Subir texto</span>
         </button>
 
         <!-- Indicador de Sincronización -->
         <div id="sync-status" title="Estado de sincronización en la nube" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-stone-500 dark:text-zinc-400 bg-stone-100 dark:bg-zinc-800">
-            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-pink-300 animate-pulse"></span>
             <span id="sync-text" class="hidden lg:inline">Conectando...</span>
         </div>
 
@@ -149,7 +149,7 @@
     <!-- BARRA LATERAL (SIDEBAR) -->
     <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-20 h-[calc(100vh-4rem)] w-64 bg-stone-50 dark:bg-zinc-900 border-r border-stone-200/80 dark:border-zinc-800/80 p-3 flex flex-col gap-1 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out overflow-y-auto shrink-0">
 
-        <button data-filter="all" class="sidebar-item active flex items-center gap-3 px-4 py-2.5 rounded-r-full -ml-3 pl-6 text-sm font-medium transition-colors bg-amber-100/80 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200">
+        <button data-filter="all" class="sidebar-item active flex items-center gap-3 px-4 py-2.5 rounded-r-full -ml-3 pl-6 text-sm font-medium transition-colors bg-pink-100/90 dark:bg-pink-300/20 text-pink-900 dark:text-pink-200">
             <i data-lucide="book-open" class="w-4 h-4"></i>
             <span>Todos los escritos</span>
         </button>
@@ -172,7 +172,7 @@
         <div class="mt-auto pt-4 px-2">
             <div class="p-3.5 rounded-2xl bg-stone-100 dark:bg-zinc-800/70 border border-stone-200/60 dark:border-zinc-700/50 text-xs text-stone-500 dark:text-zinc-400 space-y-2">
                 <div class="flex items-center gap-2 text-stone-700 dark:text-zinc-200 font-medium">
-                    <i data-lucide="file-up" class="w-4 h-4 text-amber-500"></i>
+                    <i data-lucide="file-up" class="w-4 h-4 text-pink-400 dark:text-pink-300"></i>
                     <span>Arrastra archivos aquí</span>
                 </div>
                 <p class="leading-relaxed">Suelta cualquier archivo de texto en la pantalla para importarlo automáticamente.</p>
@@ -186,13 +186,25 @@
         <!-- SELECTOR DE APARTADOS: JUANJO Y MAJITO -->
         <section class="max-w-md mx-auto mb-6">
             <div class="grid grid-cols-2 p-1.5 bg-stone-200/70 dark:bg-zinc-800 rounded-2xl border border-stone-200 dark:border-zinc-700/80 shadow-inner">
-                <button id="tab-juanjo" data-author-tab="Juanjo" class="author-tab flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all bg-white dark:bg-zinc-900 text-stone-900 dark:text-amber-400 shadow-sm">
-                    <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                <button id="tab-juanjo" data-author-tab="Juanjo" class="author-tab flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all bg-white dark:bg-zinc-900 text-stone-900 dark:text-pink-300 shadow-sm">
+                    <!-- Ícono SVG de araña -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true">
+                        <circle cx="12" cy="8.5" r="2.2"/>
+                        <ellipse cx="12" cy="14.8" rx="3.4" ry="4.2"/>
+                        <path d="M10 8 6.5 4.5 4 6"/>
+                        <path d="M14 8 17.5 4.5 20 6"/>
+                        <path d="M9.5 11.5 5 10l-2 2.5"/>
+                        <path d="M14.5 11.5 19 10l2 2.5"/>
+                        <path d="M9 14.5 4.5 14.5 3 17.5"/>
+                        <path d="M15 14.5 19.5 14.5 21 17.5"/>
+                        <path d="M9.5 17.5 6.5 19.5 5.5 22"/>
+                        <path d="M14.5 17.5 17.5 19.5 18.5 22"/>
+                    </svg>
                     <span>Juanjo</span>
-                    <span id="count-juanjo" class="text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">0</span>
+                    <span id="count-juanjo" class="text-xs px-2 py-0.5 rounded-full bg-pink-100 dark:bg-pink-300/20 text-pink-800 dark:text-pink-200">0</span>
                 </button>
                 <button id="tab-majito" data-author-tab="Majito" class="author-tab flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-200">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <i data-lucide="moon" class="w-4 h-4 shrink-0"></i>
                     <span>Majito</span>
                     <span id="count-majito" class="text-xs px-2 py-0.5 rounded-full bg-stone-300/60 dark:bg-zinc-700 text-stone-700 dark:text-zinc-300">0</span>
                 </button>
@@ -223,8 +235,8 @@
                                 class="w-full bg-transparent text-base sm:text-lg font-semibold placeholder:text-stone-400 dark:placeholder:text-zinc-500"
                         >
                         <select id="compose-author" title="Autor del escrito" class="text-xs font-medium bg-black/5 dark:bg-white/10 text-stone-700 dark:text-zinc-200 rounded-xl px-2.5 py-1.5 cursor-pointer shrink-0">
-                            <option value="Juanjo">Juanjo</option>
-                            <option value="Majito">Majito</option>
+                            <option value="Juanjo">🕷️ Juanjo</option>
+                            <option value="Majito">🌙 Majito</option>
                         </select>
                         <button id="btn-compose-pin" type="button" title="Fijar escrito" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-stone-500 dark:text-zinc-400 transition-colors shrink-0">
                             <i data-lucide="pin" class="w-4 h-4"></i>
@@ -262,7 +274,7 @@
                             <button id="btn-compose-cancel" type="button" class="px-3.5 py-1.5 rounded-xl text-sm font-medium text-stone-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
                                 Cerrar
                             </button>
-                            <button id="btn-compose-save" type="button" class="px-4 py-1.5 rounded-xl text-sm font-medium bg-stone-900 text-white hover:bg-stone-800 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400 transition-colors shadow-sm">
+                            <button id="btn-compose-save" type="button" class="px-4 py-1.5 rounded-xl text-sm font-medium bg-pink-300 text-stone-900 hover:bg-pink-400 dark:bg-pink-300 dark:text-zinc-950 dark:hover:bg-pink-200 transition-colors shadow-sm">
                                 Guardar
                             </button>
                         </div>
@@ -272,8 +284,8 @@
         </section>
 
         <!-- FILTRO ACTIVO (BANNER INFORMATIVO) -->
-        <div id="active-filter-bar" class="hidden mb-6 flex items-center justify-between bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 rounded-2xl px-4 py-2.5">
-            <div class="flex items-center gap-2 text-sm text-amber-900 dark:text-amber-200">
+        <div id="active-filter-bar" class="hidden mb-6 flex items-center justify-between bg-pink-50 dark:bg-pink-300/10 border border-pink-200/70 dark:border-pink-300/20 rounded-2xl px-4 py-2.5">
+            <div class="flex items-center gap-2 text-sm text-pink-900 dark:text-pink-200">
                 <i data-lucide="filter" class="w-4 h-4"></i>
                 <span id="active-filter-label">Mostrando etiqueta: Poemas</span>
             </div>
@@ -284,7 +296,7 @@
 
         <!-- ESTADO DE CARGA INICIAL -->
         <div id="loading-state" class="py-16 flex flex-col items-center justify-center text-stone-400 dark:text-zinc-500 gap-3">
-            <div class="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+            <div class="w-8 h-8 border-2 border-pink-300 border-t-transparent rounded-full animate-spin"></div>
             <p class="text-sm">Sincronizando tus escritos desde la nube...</p>
         </div>
 
@@ -295,7 +307,7 @@
             </div>
             <h3 class="text-lg font-semibold text-stone-700 dark:text-zinc-200 mb-1" id="empty-title">Aún no hay escritos</h3>
             <p class="text-sm text-stone-500 dark:text-zinc-400 mb-5" id="empty-subtitle">Empieza escribiendo en la caja superior o sube un texto desde tu dispositivo.</p>
-            <button id="btn-empty-upload" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-stone-900 text-sm font-medium transition-colors shadow-sm">
+            <button id="btn-empty-upload" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-300 hover:bg-pink-400 dark:bg-pink-300 dark:hover:bg-pink-200 text-stone-900 text-sm font-medium transition-colors shadow-sm">
                 <i data-lucide="upload" class="w-4 h-4"></i>
                 <span>Subir texto</span>
             </button>
@@ -325,9 +337,9 @@
 </div>
 
 <!-- ==================== OVERLAY DRAG & DROP ==================== -->
-<div id="drag-overlay" class="hidden fixed inset-0 z-50 bg-amber-500/20 dark:bg-amber-500/15 backdrop-blur-sm flex items-center justify-center p-6 pointer-events-none">
-    <div class="bg-white dark:bg-zinc-900 border-2 border-dashed border-amber-500 rounded-3xl p-10 text-center shadow-2xl max-w-md w-full">
-        <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
+<div id="drag-overlay" class="hidden fixed inset-0 z-50 bg-pink-300/20 dark:bg-pink-300/15 backdrop-blur-sm flex items-center justify-center p-6 pointer-events-none">
+    <div class="bg-white dark:bg-zinc-900 border-2 border-dashed border-pink-400 dark:border-pink-300 rounded-3xl p-10 text-center shadow-2xl max-w-md w-full">
+        <div class="w-16 h-16 rounded-2xl bg-pink-100 dark:bg-pink-300/20 text-pink-500 dark:text-pink-300 flex items-center justify-center mx-auto mb-4">
             <i data-lucide="file-up" class="w-8 h-8"></i>
         </div>
         <h3 class="text-xl font-bold mb-2">Suelta tus escritos aquí</h3>
@@ -349,8 +361,8 @@
             >
             <div class="flex items-center gap-1.5 shrink-0">
                 <select id="edit-author" title="Autor del escrito" class="text-xs font-medium bg-black/5 dark:bg-white/10 text-stone-700 dark:text-zinc-200 rounded-xl px-2.5 py-1.5 cursor-pointer">
-                    <option value="Juanjo">Juanjo</option>
-                    <option value="Majito">Majito</option>
+                    <option value="Juanjo">🕷️ Juanjo</option>
+                    <option value="Majito">🌙 Majito</option>
                 </select>
                 <button id="btn-edit-pin" title="Fijar escrito" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-stone-500 dark:text-zinc-400 transition-colors">
                     <i data-lucide="pin" class="w-5 h-5"></i>
@@ -400,7 +412,7 @@
                 <button id="btn-edit-delete" title="Eliminar escrito" class="p-2 rounded-xl hover:bg-red-100 dark:hover:bg-red-500/20 text-stone-600 hover:text-red-600 dark:text-zinc-300 dark:hover:text-red-400 transition-colors">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
-                <button id="btn-edit-save" class="px-4 py-1.5 rounded-xl text-sm font-medium bg-stone-900 text-white hover:bg-stone-800 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400 transition-colors shadow-sm">
+                <button id="btn-edit-save" class="px-4 py-1.5 rounded-xl text-sm font-medium bg-pink-300 text-stone-900 hover:bg-pink-400 dark:bg-pink-300 dark:text-zinc-950 dark:hover:bg-pink-200 transition-colors shadow-sm">
                     Guardar cambios
                 </button>
             </div>
@@ -412,7 +424,7 @@
 <div id="password-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="animate-modal bg-white dark:bg-zinc-800 rounded-3xl shadow-2xl border border-stone-200 dark:border-zinc-700 max-w-sm w-full p-6">
         <div class="flex items-center gap-3 mb-3">
-            <div class="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-2xl bg-pink-100 dark:bg-pink-300/20 text-pink-500 dark:text-pink-300 flex items-center justify-center shrink-0">
                 <i data-lucide="lock" class="w-5 h-5"></i>
             </div>
             <div>
@@ -428,8 +440,10 @@
                         type="text"
                         id="password-date-input"
                         placeholder="DD/MM/AAAA"
+                        inputmode="numeric"
+                        maxlength="10"
                         autocomplete="off"
-                        class="w-full px-4 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 text-center text-base font-semibold tracking-widest focus:border-amber-500 dark:focus:border-amber-400 transition-colors"
+                        class="w-full px-4 py-2.5 rounded-xl bg-stone-100 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 text-center text-base font-semibold tracking-widest focus:border-pink-400 dark:focus:border-pink-300 transition-colors"
                 >
                 <p id="password-error" class="hidden text-xs text-red-600 dark:text-red-400 mt-1.5 text-center font-medium">Fecha incorrecta. Intenta de nuevo.</p>
             </div>
@@ -438,7 +452,7 @@
                 <button type="button" id="btn-password-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-700 transition-colors">
                     Cancelar
                 </button>
-                <button type="submit" id="btn-password-confirm" class="px-4 py-2 rounded-xl text-sm font-medium bg-stone-900 text-white hover:bg-stone-800 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400 transition-colors shadow-sm">
+                <button type="submit" id="btn-password-confirm" class="px-4 py-2 rounded-xl text-sm font-medium bg-pink-300 text-stone-900 hover:bg-pink-400 dark:bg-pink-300 dark:text-zinc-950 dark:hover:bg-pink-200 transition-colors shadow-sm">
                     Confirmar
                 </button>
             </div>
@@ -793,8 +807,8 @@
             const isSelected = btn.dataset.authorTab === author;
             const badge = btn.querySelector('span[id^="count-"]');
             if (isSelected) {
-                btn.className = 'author-tab flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all bg-white dark:bg-zinc-900 text-stone-900 dark:text-amber-400 shadow-sm';
-                if (badge) badge.className = 'text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300';
+                btn.className = 'author-tab flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all bg-white dark:bg-zinc-900 text-stone-900 dark:text-pink-300 shadow-sm';
+                if (badge) badge.className = 'text-xs px-2 py-0.5 rounded-full bg-pink-100 dark:bg-pink-300/20 text-pink-800 dark:text-pink-200';
             } else {
                 btn.className = 'author-tab flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-semibold transition-all text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-200';
                 if (badge) badge.className = 'text-xs px-2 py-0.5 rounded-full bg-stone-300/60 dark:bg-zinc-700 text-stone-700 dark:text-zinc-300';
@@ -831,7 +845,7 @@
             const btn = document.createElement('button');
             btn.className = `sidebar-item flex items-center justify-between px-4 py-2 rounded-r-full -ml-3 pl-6 text-sm font-medium transition-colors ${
                 isActive
-                    ? 'bg-amber-100/80 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200'
+                    ? 'bg-pink-100/90 dark:bg-pink-300/20 text-pink-900 dark:text-pink-200'
                     : 'text-stone-600 dark:text-zinc-400 hover:bg-stone-200/60 dark:hover:bg-zinc-800'
             }`;
             btn.innerHTML = `
@@ -859,7 +873,7 @@
             const filterType = btn.dataset.filter;
             const isActive = state.activeFilter.type === filterType;
             if (isActive) {
-                btn.className = 'sidebar-item active flex items-center gap-3 px-4 py-2.5 rounded-r-full -ml-3 pl-6 text-sm font-medium transition-colors bg-amber-100/80 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200';
+                btn.className = 'sidebar-item active flex items-center gap-3 px-4 py-2.5 rounded-r-full -ml-3 pl-6 text-sm font-medium transition-colors bg-pink-100/90 dark:bg-pink-300/20 text-pink-900 dark:text-pink-200';
             } else {
                 btn.className = 'sidebar-item flex items-center gap-3 px-4 py-2.5 rounded-r-full -ml-3 pl-6 text-sm font-medium text-stone-600 dark:text-zinc-400 hover:bg-stone-200/60 dark:hover:bg-zinc-800 transition-colors';
             }
@@ -973,7 +987,7 @@
         card.innerHTML = `
                 <div class="flex items-start justify-between gap-2 mb-1.5">
                     ${note.title ? `<h3 class="font-semibold text-base leading-snug text-stone-900 dark:text-zinc-100 break-words">${escapeHTML(note.title)}</h3>` : '<span></span>'}
-                    <button type="button" class="btn-card-pin opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 -mt-1 -mr-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-opacity ${note.pinned ? 'opacity-100 text-amber-600 dark:text-amber-400' : 'text-stone-400 dark:text-zinc-500'}" title="${note.pinned ? 'Desfijar' : 'Fijar'}">
+                    <button type="button" class="btn-card-pin opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 -mt-1 -mr-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-opacity ${note.pinned ? 'opacity-100 text-pink-500 dark:text-pink-300' : 'text-stone-400 dark:text-zinc-500'}" title="${note.pinned ? 'Desfijar' : 'Fijar'}">
                         <i data-lucide="pin" class="w-4 h-4 ${note.pinned ? 'fill-current' : ''}"></i>
                     </button>
                 </div>
@@ -1035,7 +1049,7 @@
             btn.type = 'button';
             btn.title = c.name;
             const isSelected = state.compose.color === c.id;
-            btn.className = `w-6 h-6 rounded-full border transition-transform hover:scale-110 ${c.dot} ${isSelected ? 'ring-2 ring-amber-500 ring-offset-2 dark:ring-offset-zinc-800 scale-110' : 'border-black/15 dark:border-white/20'}`;
+            btn.className = `w-6 h-6 rounded-full border transition-transform hover:scale-110 ${c.dot} ${isSelected ? 'ring-2 ring-pink-400 dark:ring-pink-300 ring-offset-2 dark:ring-offset-zinc-800 scale-110' : 'border-black/15 dark:border-white/20'}`;
             btn.addEventListener('click', () => applyComposeColor(c.id));
             container.appendChild(btn);
         });
@@ -1097,9 +1111,9 @@
     function updateComposePinUI() {
         const btn = document.getElementById('btn-compose-pin');
         if (state.compose.pinned) {
-            btn.classList.add('text-amber-600', 'dark:text-amber-400', 'bg-amber-100/60', 'dark:bg-amber-500/20');
+            btn.classList.add('text-pink-500', 'dark:text-pink-300', 'bg-pink-100/70', 'dark:bg-pink-300/20');
         } else {
-            btn.classList.remove('text-amber-600', 'dark:text-amber-400', 'bg-amber-100/60', 'dark:bg-amber-500/20');
+            btn.classList.remove('text-pink-500', 'dark:text-pink-300', 'bg-pink-100/70', 'dark:bg-pink-300/20');
         }
     }
 
@@ -1208,7 +1222,7 @@
             btn.type = 'button';
             btn.title = c.name;
             const isSelected = (state.editingNote.color || 'default') === c.id;
-            btn.className = `w-6 h-6 rounded-full border transition-transform hover:scale-110 ${c.dot} ${isSelected ? 'ring-2 ring-amber-500 ring-offset-2 dark:ring-offset-zinc-800 scale-110' : 'border-black/15 dark:border-white/20'}`;
+            btn.className = `w-6 h-6 rounded-full border transition-transform hover:scale-110 ${c.dot} ${isSelected ? 'ring-2 ring-pink-400 dark:ring-pink-300 ring-offset-2 dark:ring-offset-zinc-800 scale-110' : 'border-black/15 dark:border-white/20'}`;
             btn.addEventListener('click', () => applyEditColor(c.id));
             container.appendChild(btn);
         });
@@ -1246,9 +1260,9 @@
     function updateEditPinUI() {
         const btn = document.getElementById('btn-edit-pin');
         if (state.editingNote && state.editingNote.pinned) {
-            btn.classList.add('text-amber-600', 'dark:text-amber-400', 'bg-amber-100/60', 'dark:bg-amber-500/20');
+            btn.classList.add('text-pink-500', 'dark:text-pink-300', 'bg-pink-100/70', 'dark:bg-pink-300/20');
         } else {
-            btn.classList.remove('text-amber-600', 'dark:text-amber-400', 'bg-amber-100/60', 'dark:bg-amber-500/20');
+            btn.classList.remove('text-pink-500', 'dark:text-pink-300', 'bg-pink-100/70', 'dark:bg-pink-300/20');
         }
     }
 
@@ -1371,6 +1385,26 @@
         const form = document.getElementById('password-form');
         const input = document.getElementById('password-date-input');
         const errorEl = document.getElementById('password-error');
+
+        // Formato automático con "/" mientras se escribe la fecha (DD/MM/AAAA)
+        input.addEventListener('input', (e) => {
+            const isDeleting = e.inputType && e.inputType.startsWith('delete');
+            const digits = input.value.replace(/\D/g, '').slice(0, 8);
+            let formatted = '';
+
+            if (digits.length >= 5) {
+                formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+            } else if (digits.length >= 3) {
+                formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+                if (!isDeleting && digits.length === 4) formatted += '/';
+            } else {
+                formatted = digits;
+                if (!isDeleting && digits.length === 2) formatted += '/';
+            }
+
+            input.value = formatted;
+            errorEl.classList.add('hidden');
+        });
 
         document.getElementById('btn-password-cancel').addEventListener('click', closePasswordModal);
         modal.addEventListener('click', (e) => {
@@ -1566,7 +1600,7 @@
         if (status === 'synced') {
             dot.classList.add('bg-emerald-500');
         } else if (status === 'saving' || status === 'connecting') {
-            dot.classList.add('bg-amber-400', 'animate-pulse');
+            dot.classList.add('bg-pink-300', 'animate-pulse');
         } else if (status === 'local') {
             dot.classList.add('bg-sky-400');
         } else {
@@ -1581,7 +1615,7 @@
             ? 'bg-red-600 text-white'
             : type === 'info'
                 ? 'bg-zinc-800 dark:bg-zinc-200 text-white dark:text-zinc-900'
-                : 'bg-stone-900 dark:bg-amber-500 text-white dark:text-zinc-950';
+                : 'bg-pink-300 text-zinc-950';
 
         toast.className = `pointer-events-auto animate-modal px-4 py-2.5 rounded-2xl shadow-lg text-sm font-medium ${bgClass}`;
         toast.textContent = message;
